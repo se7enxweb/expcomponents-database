@@ -433,9 +433,10 @@ class ezcQueryExpressionTest extends ezcTestCase
         {
             $pgSQL_version = $this->db->getAttribute( PDO::ATTR_SERVER_VERSION );
 
-            if ( $pgSQL_version >= 8 )
+            // The major version: the attribute is a string such as "18.1 (Debian 18.1-1)".
+            if ( (int) $pgSQL_version >= 8 )
             {
-                $reference = 'MD5( name )';
+                $reference = 'MD5( CAST( name AS TEXT ) )';
             }
             else
             {
