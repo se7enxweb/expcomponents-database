@@ -160,6 +160,7 @@ class ezcDbHandlerOracle extends ezcDbHandler
      * @param int $paramStr
      * @return string
      */
+    #[\ReturnTypeWillChange]
     public function quote( $str, $paramStr = PDO::PARAM_STR )
     {
         // looks like PDO::quote() does not work properly with oci8 driver.

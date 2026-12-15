@@ -255,6 +255,22 @@ class ezcQueryExpressionOracle extends ezcQueryExpression
     }
 
     /**
+     * Returns the md5 sum of $column as 32 lower-case hexadecimal digits.
+     *
+     * Oracle has no MD5() function; STANDARD_HASH() (Oracle 12c and later)
+     * returns the digest as RAW. TO_CHAR() lets numeric expressions be
+     * hashed as their text, as on the other databases.
+     *
+     * @param string $column
+     * @return string
+     */
+    public function md5( $column )
+    {
+        $column = $this->getIdentifier( $column );
+        return "LOWER( RAWTOHEX( STANDARD_HASH( TO_CHAR( {$column} ), 'MD5' ) ) )";
+    }
+
+    /**
      * Returns the SQL to check if a value is one in a set of
      * given values.
      *
@@ -291,12 +307,20 @@ class ezcQueryExpressionOracle extends ezcQueryExpression
 
         if ( is_array( $args[1] ) && count( $args[1] ) == 0 )
         {
-            throw new ezcQueryInvalidParameterException( 'in', 2, 'empty array', 'non-empty array' );
+            throw new ezcQueryInvalidParameterException( 'in', 2, 'an empty array', 'a non-empty array' );
         }
 
         $values = ezcQuerySelect::arrayFlatten( array_slice( $args, 1 ) );
-        $values = $this->getIdentifiers( $values );
         $column = $this->getIdentifier( $column );
+
+        // Special handling of sub selects to avoid double braces, as in
+        // ezcQueryExpression::in().
+        if ( count( $values ) === 1 && $values[0] instanceof ezcQuerySubSelect )
+        {
+            return "{$column} IN " . $values[0]->getQuery();
+        }
+
+        $values = $this->getIdentifiers( $values );
 
         if ( count( $values ) == 0 )
         {
