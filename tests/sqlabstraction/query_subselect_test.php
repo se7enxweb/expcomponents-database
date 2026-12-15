@@ -282,7 +282,9 @@ class ezcQuerySubSelectTest extends ezcTestCase
 
         $q->innerJoin( $q->alias( $q2, 'sub_items' ), 'sub_items.main_id', 'main.id' );
 
-        $this->assertEquals( "SELECT id, name FROM main INNER JOIN ( SELECT main_id FROM sub LIMIT 20 OFFSET 0 ) AS sub_items ON sub_items.main_id = main.id", $q->getQuery() );
+        // Oracle does not take AS before a table alias.
+        $as = $db->getName() === 'oracle' ? '' : 'AS ';
+        $this->assertEquals( "SELECT id, name FROM main INNER JOIN ( SELECT main_id FROM sub LIMIT 20 OFFSET 0 ) {$as}sub_items ON sub_items.main_id = main.id", $q->getQuery() );
     }
 
     public static function suite()

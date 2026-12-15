@@ -225,23 +225,28 @@ class ezcQueryUpdateTest extends ezcTestCase
         $schema = ezcDbSchema::createFromFile( 'array', dirname( __FILE__ ) . '/files/bug10777.dba' );
         $schema->writeToDb( $db );
 
+        // The schema writer quotes the names it creates, so they are quoted
+        // here too: Oracle folds unquoted names to upper case.
+        $table = $db->quoteIdentifier( 'bug10777' );
+        $bar   = $db->quoteIdentifier( 'bar' );
+
         // insert data
         $q = $db->createInsertQuery();
-        $s = $q->insertInto( 'bug10777' )
-               ->set( 'bar', $q->bindValue( false, null, PDO::PARAM_BOOL ) )
+        $s = $q->insertInto( $table )
+               ->set( $bar, $q->bindValue( false, null, PDO::PARAM_BOOL ) )
                ->prepare();
         $s->execute();
         $q = $db->createInsertQuery();
-        $s = $q->insertInto( 'bug10777' )
-               ->set( 'bar', $q->bindValue( true ) )
+        $s = $q->insertInto( $table )
+               ->set( $bar, $q->bindValue( true ) )
                ->prepare();
         $s->execute();
 
         // first test: select with where being false.
         $q = $db->createSelectQuery();
-        $s = $q->select( 'bar' )
-               ->from( 'bug10777' )
-               ->where( $q->expr->eq( 'bar', $q->bindValue( false, null, PDO::PARAM_BOOL ) ) )
+        $s = $q->select( $bar )
+               ->from( $table )
+               ->where( $q->expr->eq( $bar, $q->bindValue( false, null, PDO::PARAM_BOOL ) ) )
                ->prepare();
         $s->execute();
         $s->bindColumn( 1, $returnValue, PDO::PARAM_BOOL );
@@ -250,14 +255,14 @@ class ezcQueryUpdateTest extends ezcTestCase
 
         // second test: update with set to true
         $q = $db->createUpdateQuery();
-        $s = $q->update( 'bug10777' )
-               ->set( 'bar', $q->bindValue( true, null, PDO::PARAM_BOOL ) )
+        $s = $q->update( $table )
+               ->set( $bar, $q->bindValue( true, null, PDO::PARAM_BOOL ) )
                ->prepare();
         $s->execute();
 
         $q = $db->createSelectQuery();
-        $s = $q->select( 'bar' )
-               ->from( 'bug10777' )
+        $s = $q->select( $bar )
+               ->from( $table )
                ->prepare();
         $s->execute();
         $s->bindColumn( 1, $returnValue, PDO::PARAM_BOOL );
@@ -269,14 +274,14 @@ class ezcQueryUpdateTest extends ezcTestCase
 
         // third test: update with set to false
         $q = $db->createUpdateQuery();
-        $s = $q->update( 'bug10777' )
-               ->set( 'bar', $q->bindValue( false, null, PDO::PARAM_BOOL ) )
+        $s = $q->update( $table )
+               ->set( $bar, $q->bindValue( false, null, PDO::PARAM_BOOL ) )
                ->prepare();
         $s->execute();
 
         $q = $db->createSelectQuery();
-        $s = $q->select( 'bar' )
-               ->from( 'bug10777' )
+        $s = $q->select( $bar )
+               ->from( $table )
                ->prepare();
         $s->execute();
         $s->bindColumn( 1, $returnValue, PDO::PARAM_BOOL );

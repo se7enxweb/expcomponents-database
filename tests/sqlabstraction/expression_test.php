@@ -447,6 +447,10 @@ class ezcQueryExpressionTest extends ezcTestCase
         {
             $reference = "SUBSTRING( master.dbo.fn_varbintohexstr( HashBytes( 'MD5', name ) ), 3, 32)";
         }
+        else if ( $this->db->getName() == 'oracle' )
+        {
+            $reference = "LOWER( RAWTOHEX( STANDARD_HASH( TO_CHAR( name ), 'MD5' ) ) )";
+        }
         else
         {
             $reference = 'MD5( name )';
