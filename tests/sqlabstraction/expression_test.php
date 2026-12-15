@@ -1149,7 +1149,7 @@ class ezcQueryExpressionTest extends ezcTestCase
         $this->q->select( $this->e->dateExtract( "'2007-05-03 11:54:17'", 'SECOND' ) );
         $stmt = $this->q->prepare();
         $stmt->execute();
-        $this->assertSame( '17', $stmt->fetchColumn( 0 ) );
+        $this->assertSame( '17', (string) $stmt->fetchColumn( 0 ) );
     }
 
     public function testDateExtractMinuteImpl()
@@ -1157,7 +1157,7 @@ class ezcQueryExpressionTest extends ezcTestCase
         $this->q->select( $this->e->dateExtract( "'2007-05-03 11:54:17'", 'MINUTE' ) );
         $stmt = $this->q->prepare();
         $stmt->execute();
-        $this->assertSame( '54', $stmt->fetchColumn( 0 ) );
+        $this->assertSame( '54', (string) $stmt->fetchColumn( 0 ) );
     }
 
     public function testDateExtractHourImpl()
@@ -1165,7 +1165,7 @@ class ezcQueryExpressionTest extends ezcTestCase
         $this->q->select( $this->e->dateExtract( "'2007-05-03 11:54:17'", 'HOUR' ) );
         $stmt = $this->q->prepare();
         $stmt->execute();
-        $this->assertSame( '11', $stmt->fetchColumn( 0 ) );
+        $this->assertSame( '11', (string) $stmt->fetchColumn( 0 ) );
     }
 
     public function testDateExtractDayImpl()
@@ -1173,7 +1173,7 @@ class ezcQueryExpressionTest extends ezcTestCase
         $this->q->select( $this->e->dateExtract( "'2006-11-16 11:54:17'", 'DAY' ) );
         $stmt = $this->q->prepare();
         $stmt->execute();
-        $this->assertSame( '16', $stmt->fetchColumn( 0 ) );
+        $this->assertSame( '16', (string) $stmt->fetchColumn( 0 ) );
     }
 
     public function testDateExtractMonthImpl()
@@ -1181,7 +1181,7 @@ class ezcQueryExpressionTest extends ezcTestCase
         $this->q->select( $this->e->dateExtract( "'2006-11-16 11:54:17'", 'MONTH' ) );
         $stmt = $this->q->prepare();
         $stmt->execute();
-        $this->assertSame( '11', $stmt->fetchColumn( 0 ) );
+        $this->assertSame( '11', (string) $stmt->fetchColumn( 0 ) );
     }
 
     public function testDateExtractYearImpl()
@@ -1189,7 +1189,7 @@ class ezcQueryExpressionTest extends ezcTestCase
         $this->q->select( $this->e->dateExtract( "'2006-11-16 11:54:17'", 'YEAR' ) );
         $stmt = $this->q->prepare();
         $stmt->execute();
-        $this->assertSame( '2006', $stmt->fetchColumn( 0 ) );
+        $this->assertSame( '2006', (string) $stmt->fetchColumn( 0 ) );
     }
 
     public function testSearchedCaseImpl()
@@ -1746,7 +1746,7 @@ class ezcQueryExpressionTest extends ezcTestCase
             ->where( $this->q->expr->eq( 'id', 1 ) );
         $stmt = $this->q->prepare();
         $stmt->execute();
-        $this->assertSame( '17', $stmt->fetchColumn( 0 ) );
+        $this->assertSame( '17', (string) $stmt->fetchColumn( 0 ) );
     }
 
     public function testSearchedCaseImplWithAlias()

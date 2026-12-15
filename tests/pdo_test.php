@@ -112,8 +112,13 @@ class ezcPdoTest extends ezcTestCase
             return;  // no need to test it in RDBMS other than MySQL.
         }
 
-        $q = $db->prepare("INSERT INTO query_test VALUES( ':id', 'name', 'section', 22)" ); // <-- ':id' should be :id (or a string without ":")
+        // ':id' inside a string literal must not be taken for a placeholder.
+        // It goes into a text column: MySQL and MariaDB in strict mode (the
+        // default since MySQL 5.7) refuse a string in an integer column.
+        $q = $db->prepare("INSERT INTO query_test VALUES( 1, ':id', 'section', 22)" ); // <-- ':id' should be :id (or a string without ":")
         $q->execute();
+
+        $this->assertEquals( ':id', $db->query( 'SELECT company FROM query_test WHERE id = 1' )->fetchColumn() );
     }
 
     public static function suite()
