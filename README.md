@@ -31,7 +31,68 @@ composer update
 vendor/bin/phpunit
 ```
 
-The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4 and 8.5.
+The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6.
+
+## PHP 8.6 compatibility
+
+The component runs on PHP 8.6. What was checked:
+
+- The test suite (339 tests) on PHP 8.6 and 8.5 with `error_reporting=-1`
+  and PHPUnit's `convertDeprecationsToExceptions`, so that any deprecation
+  raised by the component fails the run.
+- `php -l` of every file in `src/` and `tests/` on PHP 7.4 (the oldest
+  version the suite runs on), 8.0 and 8.6.
+- The workflow in `.github/workflows` runs the suite on PHP 7.4 to 8.6.
+
+The repository configures no static analysis (PHPStan, PHPCompatibility).
+
+What changed for 8.6:
+
+Nothing in the component needed to change. The SQLite handler registers
+its helper SQL functions with `PDO::sqliteCreateFunction()`, which PHP 8.5
+deprecates in favour of `Pdo\Sqlite::createFunction()`. The handler extends
+`PDO` itself and cannot become a `Pdo\Sqlite` without changing the class
+hierarchy, so it keeps the old method and masks `E_DEPRECATED` for exactly
+those calls, as it already did before 8.6. No other deprecated construct
+(non-canonical casts, the backtick operator, `__sleep()`/`__wakeup()`,
+implicitly nullable parameters, driver-specific `PDO::*_ATTR_*` constants,
+dynamic properties) is used in `src/`.
+
+PHP 8.5 and 8.6 changes relevant to this component:
+
+- PDO driver methods and constants: the PHP 8.4 driver subclasses
+  (`Pdo\Sqlite`, `Pdo\Mysql`, `Pdo\Pgsql`) are the long-term API; the
+  generic `PDO::sqlite*()` methods are deprecated since 8.5.
+- Deprecations introduced in 8.5 and 8.6 (casts, backticks, magic
+  serialization methods) do not occur in the component.
+
+Where problems could still come up:
+
+- `PDO::sqliteCreateFunction()` is still called (with deprecations
+  masked). If a future PHP removes the method, the SQLite handler will
+  fail when it connects; this is the first place to look.
+- The suite runs on SQLite only. The MySQL, PostgreSQL, Oracle and MSSQL
+  handlers and their SQL dialect classes are linted but not executed;
+  driver behaviour differences (error modes, type juggling of fetched
+  values, `pdo_oci`/`pdo_sqlsrv` availability) are not covered.
+- Code paths without tests and the third-party dependency
+  `se7enxweb/expcomponents-base`.
+- `ezcDatabaseFactoryTest::testSqliteDSN2` fails when the suite runs as
+  root (root can create the file `/:memory:`); it fails the same way on
+  PHP 8.5 and is not an 8.6 issue.
+
+To find them in your own installation, run with all errors shown, including
+deprecations (`error_reporting=E_ALL`, `display_errors=1` or a log you
+read), and run the component's tests on your PHP version:
+
+```bash
+composer update
+php -d error_reporting=-1 -d display_errors=1 vendor/bin/phpunit
+```
+
+Report problems as an issue on
+[se7enxweb/expcomponents-database](https://github.com/se7enxweb/expcomponents-database/issues), with the
+PHP version, the message and the code that triggers it.
 
 ## License
 
