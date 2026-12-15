@@ -107,6 +107,12 @@ class ezcDatabaseFactoryTest extends ezcTestCase
             $this->markTestSkipped();
             return;
         }
+        // The test relies on the root directory not being writable: root can
+        // create /:memory: there, so the expected exception is never thrown.
+        if ( function_exists( 'posix_geteuid' ) && posix_geteuid() === 0 )
+        {
+            $this->markTestSkipped( 'Running as root: file permissions are not enforced for root.' );
+        }
         try
         {
             $db = ezcDbFactory::create( 'sqlite:///:memory:' );
