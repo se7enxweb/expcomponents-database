@@ -50,8 +50,11 @@ class ezcQueryExpressionPgsql extends ezcQueryExpression
     {
         parent::__construct( $db );
 
+        // The major version: "9.6.24" is 9, "18.1 (Debian 18.1-1)" is 18. Only
+        // the first character was kept before, which made PostgreSQL 10 and
+        // later look like version 1.
         $version = $db->getAttribute( PDO::ATTR_SERVER_VERSION );
-        $this->version = substr( $version, 0, 1 );
+        $this->version = (int) $version;
     }
 
     /**
@@ -78,7 +81,9 @@ class ezcQueryExpressionPgsql extends ezcQueryExpression
         $column = $this->getIdentifier( $column );
         if ( $this->version > 7 )
         {
-            return "MD5( {$column} )";
+            // MD5() takes text: cast so that numeric expressions (such as
+            // ROUND( AVG( column ), 0 )) work as they do on the other databases.
+            return "MD5( CAST( {$column} AS TEXT ) )";
         }
         else
         {
@@ -243,6 +248,13 @@ class ezcQueryExpressionPgsql extends ezcQueryExpression
         {
             $column = $this->getIdentifier( $column );
             $column = "CAST( {$column} AS TIMESTAMP )";
+        }
+
+        // PostgreSQL 14 and later return SECOND as numeric with the fraction
+        // ("17.000000"); the other databases return the whole seconds ("17").
+        if ( $type === 'SECOND' )
+        {
+            return " TRUNC( EXTRACT( {$type} FROM {$column} ) ) ";
         }
 
         return " EXTRACT( {$type} FROM {$column} ) ";
