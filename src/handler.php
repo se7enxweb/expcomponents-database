@@ -193,13 +193,21 @@ abstract class ezcDbHandler extends PDO
         $retval = true;
         if ( $this->transactionNestingLevel == 1 )
         {
+            // A statement that commits implicitly (DDL such as CREATE TABLE on
+            // MySQL and MariaDB, or Oracle) can already have ended the
+            // transaction on the server. Since PHP 8.0 PDO throws when there
+            // is nothing to commit or roll back, so only end a transaction
+            // that is still active.
             if ( $this->transactionErrorFlag )
             {
-                parent::rollback();
+                if ( $this->inTransaction() )
+                {
+                    parent::rollback();
+                }
                 $this->transactionErrorFlag = false; // reset error flag
                 $retval = false;
             }
-            else
+            else if ( $this->inTransaction() )
             {
                 parent::commit();
             }
@@ -235,7 +243,11 @@ abstract class ezcDbHandler extends PDO
 
         if ( $this->transactionNestingLevel == 1 )
         {
-            parent::rollback();
+            // See commit(): the server may have ended the transaction already.
+            if ( $this->inTransaction() )
+            {
+                parent::rollback();
+            }
             $this->transactionErrorFlag = false; // reset error flag
         }
         else
