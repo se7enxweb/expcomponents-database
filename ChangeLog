@@ -1,3 +1,26 @@
+1.5.8 - Tuesday 15 December 2026
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Fixed: commit() and rollback() no longer throw "There is no active
+  transaction" on PHP 8 when the server already ended the transaction, as
+  MySQL and MariaDB do on DDL (for example when the Database Schema component
+  writes a schema inside a transaction).
+- Fixed: The PostgreSQL handler reads the full major version, so PostgreSQL 10
+  and later use the native MD5() instead of pgcrypto's digest(). MD5() casts
+  its argument to text, and dateExtract() for SECOND returns whole seconds on
+  PostgreSQL 14 and later, as on the other databases.
+- Fixed: Oracle md5() uses STANDARD_HASH() (Oracle has no MD5()); in() with a
+  single subselect no longer doubles the parentheses; ezcDbHandlerOracle::quote()
+  raises no deprecation on PHP 8.1 and later.
+- Fixed: testSqliteDSN2 skips when the suite runs as root (root can create
+  /:memory:, so the expected exception never came).
+- Updated: The test bootstrap reads the DSN from ZETA_TESTSUITE_DSN (default:
+  in-memory SQLite). Tests that assumed SQLite or old MySQL behavior work on
+  MySQL, MariaDB, PostgreSQL and Oracle.
+- Added: The workflow runs the suite against MySQL 8.4, MariaDB LTS,
+  PostgreSQL 18 and Oracle Database 23 Free on PHP 8.0 and 8.6.
+
+
 1.5.7 - Tuesday 15 December 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

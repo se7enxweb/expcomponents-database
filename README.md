@@ -42,7 +42,16 @@ The component runs on PHP 8.6. What was checked:
   raised by the component fails the run.
 - `php -l` of every file in `src/` and `tests/` on PHP 7.4 (the oldest
   version the suite runs on), 8.0 and 8.6.
-- The workflow in `.github/workflows` runs the suite on PHP 7.4 to 8.6.
+- The workflow in `.github/workflows` runs the suite on PHP 7.4 to 8.6
+  (on SQLite). It also runs the suite against MySQL 8.4, MariaDB LTS,
+  PostgreSQL 18 and Oracle Database 23 Free, started as service containers,
+  on PHP 8.0 and 8.6.
+
+To run the suite against another database, set `ZETA_TESTSUITE_DSN` to its
+DSN (for example `mysql://user:password@127.0.0.1/test` or
+`pgsql://user:password@127.0.0.1/test`). Without it the suite uses an
+in-memory SQLite database. For Oracle the database part of the DSN is a net
+service name (`oracle://user:password@/NAME`, with `NAME` in `tnsnames.ora`).
 
 The repository configures no static analysis (PHPStan, PHPCompatibility).
 
@@ -71,15 +80,12 @@ Where problems could still come up:
 - `PDO::sqliteCreateFunction()` is still called (with deprecations
   masked). If a future PHP removes the method, the SQLite handler will
   fail when it connects; this is the first place to look.
-- The suite runs on SQLite only. The MySQL, PostgreSQL, Oracle and MSSQL
-  handlers and their SQL dialect classes are linted but not executed;
-  driver behaviour differences (error modes, type juggling of fetched
-  values, `pdo_oci`/`pdo_sqlsrv` availability) are not covered.
+- The MSSQL handler and its SQL dialect classes are linted but not
+  executed: `pdo_sqlsrv` is not covered. Oracle is tested on 23 Free only;
+  `md5()` needs `STANDARD_HASH()`, so Oracle 12c or later.
+- Database server versions other than the ones the workflow runs.
 - Code paths without tests and the third-party dependency
   `se7enxweb/expcomponents-base`.
-- `ezcDatabaseFactoryTest::testSqliteDSN2` fails when the suite runs as
-  root (root can create the file `/:memory:`); it fails the same way on
-  PHP 8.5 and is not an 8.6 issue.
 
 To find them in your own installation, run with all errors shown, including
 deprecations (`error_reporting=E_ALL`, `display_errors=1` or a log you
